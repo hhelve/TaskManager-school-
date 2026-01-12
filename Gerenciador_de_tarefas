@@ -1,0 +1,99 @@
+import json
+
+
+def adicionar_tarefas(resp, tarefa):
+    if resp.lower().strip() == "s":
+        tarefas.append(tarefa)
+        tarefas_pendentes.append(tarefa)
+        print("Tarefa adicionada com sucesso!")
+        return True
+    elif resp.lower().strip() == "n":
+        print("Tarefa cancelada.")
+        return True
+    elif resp.lower().strip() == "sair":
+        print("Encerrando o programa...")
+        return False
+    return True
+
+
+def listar_tarefas(resp_listar, tarefas):
+    if resp_listar.lower().strip() == "s":
+        print("tarefas:")
+        for k, v in enumerate(tarefas):
+            print(f"{k + 1}. {v}")
+    else:
+        print("Ok, não serão listadas as tarefas.")
+
+
+def salvar_arquivo(dados):
+    with open("tarefas.json", "w", encoding="utf-8") as f:
+        json.dump(dados, f, indent=4, ensure_ascii=False)
+    print("Tarefas salvas em tarefas.json com sucesso!")
+
+
+def carregar():
+    try:
+        with open("tarefas.json", "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+
+dados = carregar()
+
+if dados:
+    tarefas = dados.get("tarefas", [])
+    tarefas_concluidas = dados.get("tarefas_concluidas", [])
+    tarefas_pendentes = dados.get("tarefas_pendentes", [])
+else:
+    tarefas = []
+    tarefas_concluidas = []
+    tarefas_pendentes = []
+
+while True:
+    print("\nGerenciador de tarefas")
+    print("[1] Adicionar tarefa")
+    print("[2] Listar tarefas")
+    print("[3] Concluir tarefa")
+    print("[4] Salvar em arquivo JSON")
+    print("[5] Sair")
+    op = input("Escolha uma opção: ")
+    if op == "1":
+        tarefa = input("Digite a tarefa que deseja adicionar: ")
+        resp = input(
+            'Deseja adicionar essa tarefa? [S/N] ou digite "sair" para encerrar: '
+        )
+        if not adicionar_tarefas(resp, tarefa):
+            break
+    elif op == "2":
+        resp_listar = input("Deseja listar as tarefas? [S/N]: ")
+        listar_tarefas(resp_listar, tarefas)
+    elif op == "3":
+        if len(tarefas_pendentes) == 0:
+            print("Não há tarefas pendentes para concluir.")
+            continue
+        print("Tarefas pendentes:")
+        for k, v in enumerate(tarefas_pendentes):
+            print(f"{k + 1}. {v}")
+        try:
+            tarefa_num = int(input("Digite o número da tarefa que deseja concluir: "))
+            if 1 <= tarefa_num <= len(tarefas_pendentes):
+                tarefa_concluida = tarefas_pendentes.pop(tarefa_num - 1)
+                tarefas_concluidas.append(tarefa_concluida)
+                print("Tarefa concluída com sucesso!")
+            else:
+                print("Número inválido.")
+        except ValueError:
+            print("Por favor, digite um número válido.")
+    elif op == "4":
+        dados = {
+            "tarefas": tarefas,
+            "tarefas_concluidas": tarefas_concluidas,
+            "tarefas_pendentes": tarefas_pendentes,
+        }
+        salvar_arquivo(dados)
+    elif op == "5":
+        print("Encerrando o programa...")
+        break
+    else:
+        print("Opção inválida, por favor tente novamente.")
